@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Trilha do Verity - CJ Games Kart</title>
+<style>
+body{text-align:center;font-family:Arial;background:#111;color:white}
+canvas{border:5px solid #7b2ff7;background:#2e7d32;border-radius:10px}
+</style>
+</head>
+<body>
+<h1>🏁 TRILHA DO VERITY - CJ KART</h1>
+<p>Volta: <span id="volta">1</span>/3 | Item: <span id="item">Nenhum</span></p>
+<p>Setas = dirigir | ESPAÇO = usar item</p>
+<canvas id="game" width="600" height="400"></canvas>
+<p id="msg"></p>
+<script>
+let canvas=document.getElementById('game');
+let ctx=canvas.getContext('2d');
+let player={x:300,y:350,angle:-Math.PI/2,speed:0,volta:1,check:false,item:'Nenhum'};
+let rival={x:280,y:350,angle:-Math.PI/2,speed:1.5};
+let box={x:300,y:150,taken:false};
+let keys={};
+document.addEventListener('keydown',e=>{
+keys[e.key]=true;
+if(e.code=='Space'){
+if(player.item=='TURBO'){player.speed=9;setTimeout(()=>player.speed=3,1000);player.item='Nenhum';}
+document.getElementById('item').textContent=player.item;
+}});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+function drawTrack(){
+ctx.fillStyle='#2e7d32';ctx.fillRect(0,0,600,400);
+ctx.strokeStyle='#555';ctx.lineWidth=70;ctx.beginPath();
+ctx.moveTo(100,100);ctx.lineTo(500,100);ctx.lineTo(500,300);ctx.lineTo(100,300);ctx.closePath();ctx.stroke();
+ctx.strokeStyle='white';ctx.lineWidth=4;ctx.setLineDash([15,10]);ctx.beginPath();
+ctx.moveTo(100,100);ctx.lineTo(500,100);ctx.lineTo(500,300);ctx.lineTo(100,300);ctx.closePath();ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle='white';ctx.fillRect(280,65,40,20);
+if(!box.taken){ctx.fillStyle='#ffeb3b';ctx.fillRect(box.x-15,box.y-15,30,30);ctx.fillStyle='black';ctx.font='20px Arial';ctx.fillText('?',box.x-6,box.y+7);}
+ctx.font='30px Arial';ctx.fillText('🛒 SUPERMERCADO',180,200);
+}
+function drawKart(k,color,emoji){
+ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.angle);
+ctx.fillStyle=color;ctx.fillRect(-18,-10,36,20);
+ctx.restore();
+ctx.font='22px Arial';ctx.fillText(emoji,k.x-11,k.y+8);
+}
+function update(){
+if(keys['ArrowUp'])player.speed=Math.min(player.speed+0.15,4);
+if(keys['ArrowDown'])player.speed=Math.max(player.speed-0.2,-2);
+if(keys['ArrowLeft'])player.angle-=0.05;
+if(keys['ArrowRight'])player.angle+=0.05;
+player.speed*=0.99;
+player.x+=Math.cos(player.angle)*player.speed;
+player.y+=Math.sin(player.angle)*player.speed;
+rival.x+=Math.cos(rival.angle)*rival.speed;
+rival.y+=Math.sin(rival.angle)*rival.speed;
+if(rival.x>500&&rival.y<150)rival.angle=0;
+if(rival.x>500&&rival.y>150)rival.angle=Math.PI/2;
+if(rival.x<150&&rival.y>250)rival.angle=Math.PI;
+if(rival.x<150&&rival.y<250)rival.angle=-Math.PI/2;
+if(!box.taken&&Math.abs(player.x-box.x)<25&&Math.abs(player.y-box.y)<25){box.taken=true;player.item='TURBO';document.getElementById('item').textContent=player.item;setTimeout(()=>box.taken=false,4000);}
+if(player.y<110&&player.x>280&&player.x<320&&!player.check){player.check=true;player.volta++;document.getElementById('volta').textContent=Math.min(player.volta,3);if(player.volta>3){document.getElementById('msg').textContent='🏆 VOCE VENCEU! CJ Games!';}setTimeout(()=>player.check=false,2000);}
+}
+function loop(){drawTrack();update();drawKart(rival,'#ff1744','🦊');drawKart(player,'#7b2ff7','👾');requestAnimationFrame(loop);}
+loop();
+</script>
+</body>
+</html>
